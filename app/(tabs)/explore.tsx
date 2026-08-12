@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
-  View,
 } from 'react-native';
 
 type User = {
@@ -14,32 +15,6 @@ type User = {
   name: string;
   email: string;
 };
-
-const nombres = [
-  'Nicol Herrera',
-  'Lucas Herrera',
-  'Chaira Rodríguez',
-  'El mono Gonzales',
-  'Andrés Camargo',
-  'Sofía Catro',
-  'Cristiano Ronaldo',
-  'Valentina Ramirez',
-  'Daniel Santos',
-  'Mathias Bernal',
-];
-
-const correos = [
-  'nicolh825@gmail.com',
-  'luquitas09@gmail.com',
-  'chairita11@gmail.com',
-  'elmonolindo@gmail.com',
-  'andres9087@gmail.com',
-  'sofiacc56@gmail.com',
-  'cr7@gmail.com',
-  'valenram20@gmail.com',
-  'danielsts6@gmail.com',
-  'mathy098@gmail.com',
-];
 
 export default function UsersScreen() {
   const [users, setUsers] = useState<User[]>([]);
@@ -59,13 +34,7 @@ export default function UsersScreen() {
 
         const data: User[] = await response.json();
 
-        const usuariosPersonalizados = data.map((user, index) => ({
-          id: user.id,
-          name: nombres[index] ?? `Usuario ${index + 1}`,
-          email: correos[index] ?? `usuario${index + 1}@gmail.com`,
-        }));
-
-        setUsers(usuariosPersonalizados);
+        setUsers(data);
       } catch (err) {
         setError('No se pudieron cargar los usuarios');
       } finally {
@@ -79,7 +48,7 @@ export default function UsersScreen() {
   if (loading) {
     return (
       <LinearGradient
-        colors={['#ff0000', '#299741', '#000000']}
+        colors={['#b892ff', '#ae00ff', '#ff0080']}
         style={styles.center}
       >
         <ActivityIndicator size="large" color="#fff" />
@@ -93,7 +62,7 @@ export default function UsersScreen() {
   if (error) {
     return (
       <LinearGradient
-        colors={['#0f9b16', '#010002', '#ff0000']}
+        colors={['#b892ff', '#ae00ff', '#ff0080']}
         style={styles.center}
       >
         <Text style={styles.errorText}>{error}</Text>
@@ -103,7 +72,7 @@ export default function UsersScreen() {
 
   return (
     <LinearGradient
-      colors={['#ff0000', '#2fa564', '#000000']}
+      colors={['#b892ff', '#ae00ff', '#ff0080']}
       style={styles.container}
     >
       <Text style={styles.title}>
@@ -113,16 +82,27 @@ export default function UsersScreen() {
       <FlatList
         data={users}
         keyExtractor={(item) => item.id.toString()}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <View style={styles.userCard}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.userCard,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => router.push(`/usuario/${item.id}` as any)}
+          >
             <Text style={styles.userName}>
               {item.name}
             </Text>
 
             <Text style={styles.userEmail}>
-              {item.email}
+              📧 {item.email}
             </Text>
-          </View>
+
+            <Text style={styles.buttonText}>
+              Ver datos →
+            </Text>
+          </Pressable>
         )}
       />
     </LinearGradient>
@@ -141,41 +121,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 20,
-  },
-
-  userCard: {
-    padding: 15,
-    marginBottom: 10,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-  },
-
-  userName: {
-    fontSize: 17,
-    fontWeight: 'bold',
-    color: '#222',
-  },
-
-  userEmail: {
-    fontSize: 14,
-    marginTop: 5,
-    color: '#555',
-  },
-
   loadingText: {
     color: '#fff',
-    marginTop: 10,
     fontSize: 16,
+    marginTop: 10,
   },
 
   errorText: {
     color: '#fff',
     fontSize: 18,
+    fontWeight: 'bold',
+  },
+
+  title: {
+    color: '#fff',
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+
+  userCard: {
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 14,
+  },
+
+  pressed: {
+    opacity: 0.7,
+  },
+
+  userName: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#4b0082',
+    marginBottom: 7,
+  },
+
+  userEmail: {
+    fontSize: 15,
+    color: '#444',
+    marginBottom: 12,
+  },
+
+  buttonText: {
+    color: '#ae00ff',
+    fontSize: 16,
     fontWeight: 'bold',
   },
 });
